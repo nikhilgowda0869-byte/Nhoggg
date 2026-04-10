@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: black;
+  color: white;
+  text-align: center;
+}
+
+/* SLIDES */
+.slide {
+  display: none;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.slide.active {
+  display: block;
+  opacity: 1;
+}
+
+/* IMAGE */
+img {
+  width: 100%;
+  height: 75vh;
+  object-fit: cover;
+}
+
+/* BUTTON */
+.text-btn {
+  margin: 12px;
+  padding: 14px 22px;
+  background: #ff4d6d;
+  border-radius: 25px;
+  display: inline-block;
+  cursor: pointer;
+}
+
+/* SPECIAL */
+.yes {
+  background: #ff2e63;
+}
+
+/* PULSE */
+.pulse {
+  animation: pulseAnim 1.5s infinite;
+}
+@keyframes pulseAnim {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* FORM */
+#formBox {
+  position: fixed;
+  bottom: 20px;
+  width: 100%;
+}
+
+textarea {
+  width: 80%;
+  height: 100px;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+/* FINAL */
+#fadeScreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: black;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.final-text {
+  font-size: 28px;
+  text-shadow: 0 0 8px rgba(255,255,255,0.6);
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" loop>
+  <source src="music.m4a" type="audio/mp4">
+</audio>
+
+<div id="fadeScreen">
+  <div class="final-text">This was just for you 😊</div>
+</div>
+
+<!-- 1 DO YOU REMEMBER -->
+<div class="slide active">
+  <img src="tea.png">
+  <div class="text-btn type" data-text="Do you remember?"></div>
+  <div class="text-btn yes" onclick="startExperience()">Yes... I remember</div>
+  <div class="text-btn" onclick="startExperience()">Maybe not</div>
+</div>
+
+<!-- 2 TEA MEMORY -->
+<div class="slide">
+  <img src="tea.png">
+  <div class="text-btn type" data-text="But I remember" onclick="nextSlide()"></div>
+  <div class="text-btn type" data-text="It wasnt just tea" onclick="nextSlide()"></div>
+  <div class="text-btn type" data-text="It felt like care" onclick="nextSlide()"></div>
+</div>
+
+<!-- 3 BREAKFAST -->
+<div class="slide">
+  <img src="office.png">
+  <div class="text-btn type" data-text="Hi! Had breakfast?" onclick="nextSlide()"></div>
+</div>
+
+<!-- 4 WALKING -->
+<div class="slide">
+  <img src="walking.png">
+  <div class="text-btn type" data-text="It meant a lot to me" onclick="nextSlide()"></div>
+</div>
+
+<!-- 5 THINKING -->
+<div class="slide">
+  <img src="thinking.png">
+  <div class="text-btn type"
+       data-text="If it feels the same for you... I would really like that"
+       onclick="nextSlide()"></div>
+</div>
+
+<!-- 6 CODING EFFORT -->
+<div class="slide">
+  <img src="writing.png">
+
+  <div class="text-btn type"
+       data-text="There is more behind this... time, thoughts, and over 300 lines of code just for you 😊"
+       onclick="showNext()"></div>
+
+  <div id="nextText" style="display:none;">
+    <div class="text-btn type"
+         data-text="If it feels the same for you... just tell me 😊"
+         onclick="showPrivacy()"></div>
+  </div>
+
+  <div id="privacyText" style="display:none;">
+    <div class="text-btn pulse" onclick="privacyClick()">
+      Please keep this between us 😊
+    </div>
+  </div>
+
+  <div id="formBox" style="display:none;">
+    <textarea placeholder="Write what you feel..."></textarea>
+    <br><br>
+    <div class="text-btn" onclick="submitForm()">Submit</div>
+  </div>
+</div>
+
+<script>
+let current = 0;
+let slides = document.getElementsByClassName("slide");
+let started = false;
+
+/* VIBRATE */
+function vibrate(){
+  if(navigator.vibrate) navigator.vibrate(40);
+}
+
+/* START */
+function startExperience(){
+  vibrate();
+  playMusic();
+  nextSlide();
+}
+
+/* MUSIC */
+function playMusic(){
+  if(started) return;
+  started = true;
+
+  let music = document.getElementById("bgMusic");
+  music.volume = 0;
+  music.play().catch(()=>{});
+
+  let vol = 0;
+  let fade = setInterval(()=>{
+    if(vol < 0.3){
+      vol += 0.02;
+      music.volume = vol;
+    } else clearInterval(fade);
+  },200);
+}
+
+/* NEXT */
+function nextSlide(){
+  vibrate();
+  slides[current].classList.remove("active");
+  current++;
+  if(current >= slides.length) current = slides.length-1;
+  slides[current].classList.add("active");
+  startTyping(slides[current]);
+}
+
+/* FLOW */
+function showNext(){
+  vibrate();
+  document.getElementById("nextText").style.display = "block";
+  startTyping(document.getElementById("nextText"));
+}
+
+function showPrivacy(){
+  vibrate();
+  document.getElementById("privacyText").style.display = "block";
+}
+
+function privacyClick(){
+  if(navigator.vibrate) navigator.vibrate([30,40,30]);
+  document.getElementById("formBox").style.display = "block";
+}
+
+/* SUBMIT */
+function submitForm(){
+  vibrate();
+
+  let text = document.querySelector("textarea").value;
+
+  fetch("https://formspree.io/f/xbdpvgej", {
+    method:"POST",
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({message:text})
+  });
+
+  fadeOut();
+}
+
+/* FADE */
+function fadeOut(){
+  let music = document.getElementById("bgMusic");
+  let vol = music.volume;
+
+  let fade = setInterval(()=>{
+    if(vol>0){
+      vol -= 0.02;
+      music.volume = vol;
+    } else clearInterval(fade);
+  },200);
+
+  let screen = document.getElementById("fadeScreen");
+  screen.style.display = "flex";
+
+  setTimeout(()=>{
+    screen.style.opacity = "1";
+  },100);
+}
+
+/* TYPE */
+function typeEffect(el,text,speed=30){
+  el.innerHTML="";
+  let i=0;
+  function typing(){
+    if(i<text.length){
+      el.innerHTML += text.charAt(i);
+      i++;
+      setTimeout(typing,speed);
+    }
+  }
+  typing();
+}
+
+function startTyping(container){
+  let elements = container.querySelectorAll(".type");
+  elements.forEach(el=>{
+    let text = el.getAttribute("data-text");
+    typeEffect(el,text);
+  });
+}
+
+/* INIT */
+startTyping(slides[0]);
+</script>
+
+</body>
+</html>
